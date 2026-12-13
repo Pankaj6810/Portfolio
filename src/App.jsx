@@ -256,7 +256,7 @@ function App() {
     if (reducedMotion || !("IntersectionObserver" in window)) return undefined;
 
     const elements = document.querySelectorAll(
-      ".section-kicker, .section-title, .about-copy, .skill-group, .timeline-item, .contact-grid",
+      ".section-kicker, .section-title, .about-copy, .skill-group, .contact-grid",
     );
     document.documentElement.classList.add("reveal-ready");
     const observer = new IntersectionObserver(
