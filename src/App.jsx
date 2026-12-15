@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Blocks,
   Boxes,
@@ -170,6 +170,19 @@ function TalkToAI() {
   const [status, setStatus] = useState("");
   const [listening, setListening] = useState(false);
   const [speechEnabled, setSpeechEnabled] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const recognitionRef = useRef(null);
+
+  const stopAudio = () => {
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setListening(false);
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  };
 
   const ask = async (prompt) => {
     const trimmedPrompt = prompt.trim();
@@ -198,7 +211,11 @@ function TalkToAI() {
 
       if (speechEnabled && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(result.answer));
+        const utterance = new SpeechSynthesisUtterance(result.answer);
+        utterance.onstart = () => setSpeaking(true);
+        utterance.onend = () => setSpeaking(false);
+        utterance.onerror = () => setSpeaking(false);
+        window.speechSynthesis.speak(utterance);
       }
     } catch (error) {
       setStatus(error.message || "Something went wrong. Please try again.");
@@ -213,6 +230,7 @@ function TalkToAI() {
     }
 
     const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
     recognition.lang = "en-US";
     recognition.interimResults = false;
 
@@ -233,7 +251,10 @@ function TalkToAI() {
           : "Voice input could not start. Please type your question.",
       );
     };
-    recognition.onend = () => setListening(false);
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
     recognition.start();
   };
 
@@ -278,7 +299,10 @@ function TalkToAI() {
                 className="ai-close"
                 type="button"
                 aria-label="Close AI chat"
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  stopAudio();
+                  setIsOpen(false);
+                }}
               >
                 ×
               </button>
@@ -313,10 +337,23 @@ function TalkToAI() {
             </div>
             <div className="ai-chat-tools">
               <button
+                className="stop-button"
+                type="button"
+                disabled={!listening && !speaking}
+                onClick={stopAudio}
+              >
+                <span aria-hidden="true">■</span> Stop
+              </button>
+              <button
                 className={`speech-toggle${speechEnabled ? " is-active" : ""}`}
                 type="button"
                 aria-pressed={speechEnabled}
-                onClick={() => setSpeechEnabled((enabled) => !enabled)}
+                onClick={() => {
+                  setSpeechEnabled((enabled) => {
+                    if (enabled) stopAudio();
+                    return !enabled;
+                  });
+                }}
               >
                 {speechEnabled ? "Voice responses on" : "Voice responses off"}
               </button>

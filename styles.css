@@ -222,7 +222,10 @@ a.contact-detail:hover { color: var(--lime); }
 .ai-response { min-height: 24px; margin-top: 16px; }
 .ai-response p { margin: 0; color: #d7dad1; font-size: 12px; line-height: 1.7; }
 .ai-response .ai-status { color: var(--lime); }
-.ai-chat-tools { display: flex; justify-content: flex-end; margin-top: 14px; }
+.ai-chat-tools { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.stop-button { padding: 8px 12px; border: 1px solid var(--coral); border-radius: 999px; background: transparent; color: var(--coral); font-size: 9px; cursor: pointer; }
+.stop-button span { margin-right: 4px; font-size: 7px; }
+.stop-button:disabled { border-color: #596153; color: #71776d; cursor: not-allowed; }
 
 @keyframes pulse {
   50% { opacity: .45; }
