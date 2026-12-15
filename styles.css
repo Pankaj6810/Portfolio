@@ -181,6 +181,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .timeline-trigger:hover .timeline-name { color: var(--lime); }
 .timeline-details { position: relative; z-index: 1; padding: 0 34px 24px 142px; }
 .timeline-details p { max-width: 480px; margin: 0; color: #a3a69d; font-size: 12px; line-height: 1.75; }
+.timeline-details ul { max-width: 560px; margin: 0; padding-left: 18px; color: #a3a69d; font-size: 12px; line-height: 1.75; }
+.timeline-details li + li { margin-top: 7px; }
+.timeline-details li::marker { color: var(--lime); }
 
 .contact-section { background: #1b201a; border-top: 1px solid #30362e; }
 .contact-wrap { padding-top: 95px; }
@@ -303,6 +306,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .timeline-chevron { grid-column: 2; grid-row: 2; align-self: start; }
   .timeline-details { padding: 0 12px 18px 0; }
   .timeline-details p { font-size: 11px; }
+  .timeline-details ul { font-size: 11px; }
   .contact-wrap { padding-top: 72px; }
   .contact-grid { grid-template-columns: 1fr; gap: 42px; padding-block: 34px 54px; }
   .contact-copy .section-title { font-size: 56px; }

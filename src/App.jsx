@@ -51,8 +51,16 @@ const experience = [
     date: "SEP 2023 — PRESENT",
     name: "Product Developer",
     organization: "Lepide",
-    detail:
-      "Developing and enhancing Lepide products with PHP, AngularJS, MySQL, and MongoDB. Focused on feature development, performance optimization, bug fixing, continuous integration, and responsive UI implementation with UI/UX teams.",
+    details: [
+      "Work as a Software Developer in Lepide's product development team, building and enhancing Lepide software.",
+      "Develop responsive user interfaces with HTML, CSS, JavaScript, and React, ensuring consistent performance across devices and browsers.",
+      "Build and maintain server-side features with PHP and integrate applications with MySQL and PostgreSQL databases.",
+      "Design and consume RESTful APIs to enable secure, reliable communication between frontend and backend systems.",
+      "Implement JWT-based authentication and authorization to protect user sessions and application resources.",
+      "Collaborate with UI/UX and cross-functional teams to convert product requirements into user-friendly, high-quality features.",
+      "Debug complex issues, fix bugs, and optimize application performance while following clean and maintainable coding practices.",
+      "Use Git for version control, branch management, code reviews, and collaborative development throughout the software lifecycle.",
+    ],
   },
   {
     date: "NOV 2022 — MAY 2023",
@@ -140,7 +148,13 @@ function Timeline({ items, label }) {
               <span className="timeline-chevron" aria-hidden="true">+</span>
             </button>
             <div className="timeline-details" id={detailsId} hidden={!isOpen}>
-              <p>{item.detail}</p>
+              {item.details ? (
+                <ul>
+                  {item.details.map((detail) => <li key={detail}>{detail}</li>)}
+                </ul>
+              ) : (
+                <p>{item.detail}</p>
+              )}
             </div>
           </article>
         );

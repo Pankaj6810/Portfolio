@@ -1,0 +1,156 @@
+%-------------------------
+% Rezume, a LaTeX resume template for developers
+% Author: Nanu Panchamurthy
+% Based on: https://github.com/sb2nov/resume
+% License: MIT
+%-------------------------
+
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{verbatim}
+\usepackage{titlesec}
+\usepackage{color}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{latexsym}
+\usepackage{marvosym}
+\usepackage[empty]{fullpage}
+\usepackage[hidelinks]{hyperref}
+\usepackage[normalem]{ulem}
+\usepackage[english]{babel}
+
+\input glyphtounicode
+\pdfgentounicode=1
+
+\usepackage[default]{sourcesanspro}
+\urlstyle{same}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0in}
+\renewcommand{\footrulewidth}{0in}
+\setlength{\tabcolsep}{0in}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\topmargin}{-0.5in}
+\addtolength{\textwidth}{1.0in}
+\addtolength{\textheight}{1.0in}
+\raggedbottom{}
+\raggedright{}
+
+\titleformat{\section}
+  {\scshape\large}{}
+    {0em}{\color{blue}}[\color{black}\titlerule\vspace{0pt}]
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand{\ULdepth}{2pt}
+
+\newcommand{\resumeItem}[1]{
+  \item\small{#1}
+}
+
+\newcommand{\resumeItemListStart}{\begin{itemize}[rightmargin=0.11in]}
+\newcommand{\resumeItemListEnd}{\end{itemize}}
+
+\newcommand{\resumeSectionType}[3]{
+  \item\begin{tabular*}{0.96\textwidth}[t]{
+    p{0.15\linewidth}p{0.02\linewidth}p{0.81\linewidth}
+  }
+    \textbf{#1} & #2 & #3
+  \end{tabular*}\vspace{-2pt}
+}
+
+\newcommand{\resumeQuadHeading}[4]{
+  \item
+  \begin{tabular*}{0.96\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{\small#3} & \textit{\small #4} \\
+  \end{tabular*}
+}
+
+\newcommand{\resumeHeadingListStart}{
+  \begin{itemize}[leftmargin=0.15in, label={}]
+}
+\newcommand{\resumeHeadingListEnd}{\end{itemize}}
+
+\begin{document}
+
+%-----------CONTACT DETAILS------------------
+\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+  \textbf{\Huge Pankaj Panchal \vspace{2pt}} &
+  Noida, India \\
+  \href{https://www.linkedin.com/in/pankaj-panchal-0666a1219/}{\uline{LinkedIn}} &
+  Email: \href{mailto:panchal.pankaj1997@gmail.com}{\uline{panchal.pankaj1997@gmail.com}} $|$
+  Mobile: +91 98184 17018 \\
+\end{tabular*}
+%--------------------------------------------
+
+%-----------SUMMARY--------------------------
+\section{Professional Summary}
+\small{
+  Software Developer with over 3 years of experience building responsive, user-focused web products across the frontend and backend. Skilled in \textbf{PHP}, \textbf{AngularJS}, \textbf{React}, \textbf{RESTful APIs}, \textbf{MVC architecture}, and database integration with \textbf{MySQL}, \textbf{PostgreSQL}, and \textbf{MongoDB}. Experienced in collaborating with cross-functional teams, optimizing application performance, and delivering clean, maintainable solutions.
+}
+%--------------------------------------------
+
+%--------------SKILLS------------------------
+\section{Technical Skills}
+  \resumeHeadingListStart{}
+    \resumeSectionType{Languages}{:}{PHP, JavaScript, HTML5, CSS3}
+    \resumeSectionType{Frameworks}{:}{AngularJS, React, Bootstrap}
+    \resumeSectionType{Backend}{:}{RESTful APIs, Webhooks, MVC Architecture, JWT Authentication}
+    \resumeSectionType{Databases}{:}{MySQL, PostgreSQL, MongoDB}
+    \resumeSectionType{Tools}{:}{Git, Adobe Photoshop}
+  \resumeHeadingListEnd{}
+%--------------------------------------------
+
+%-----------EXPERIENCE-----------------------
+\section{Experience}
+\resumeHeadingListStart{}
+  \resumeQuadHeading{Product Developer}{Sep 2023 -- Present}
+  {Lepide}{Noida, India}
+    \resumeItemListStart{}
+      \resumeItem{Develop and enhance Lepide software as part of the product development team.}
+      \resumeItem{Build responsive user interfaces with \textbf{HTML, CSS, JavaScript, and React}, ensuring consistent performance across devices and browsers.}
+      \resumeItem{Develop server-side features with \textbf{PHP} and integrate applications with \textbf{MySQL} and \textbf{PostgreSQL}.}
+      \resumeItem{Design and consume \textbf{RESTful APIs} for secure, reliable frontend-to-backend communication.}
+      \resumeItem{Implement JWT-based authentication and authorization to protect user sessions and application resources.}
+      \resumeItem{Collaborate with UI/UX and cross-functional teams to translate product requirements into user-friendly features.}
+      \resumeItem{Debug complex issues, fix bugs, optimize performance, and maintain clean, scalable code.}
+      \resumeItem{Use \textbf{Git} for version control, branch management, code reviews, and collaborative development.}
+    \resumeItemListEnd{}
+
+  \resumeQuadHeading{Frontend Developer}{Nov 2022 -- May 2023}
+  {Dimension Angle Technosolutions}{Noida, India}
+    \resumeItemListStart{}
+      \resumeItem{Converted PSD designs into responsive interfaces using \textbf{HTML, CSS, JavaScript, Bootstrap, and PHP}.}
+      \resumeItem{Improved page speed and SEO through code optimization.}
+    \resumeItemListEnd{}
+
+  \resumeQuadHeading{Frontend Developer}{Mar 2022 -- Jul 2022}
+  {Techsyneric Technologies}{Noida, India}
+    \resumeItemListStart{}
+      \resumeItem{Updated interfaces and built responsive pages across browsers and devices using \textbf{HTML, CSS, JavaScript, and Bootstrap}.}
+    \resumeItemListEnd{}
+\resumeHeadingListEnd{}
+%---------------------------------------------
+
+%-----------EDUCATION-------------------------
+\section{Education}
+  \resumeHeadingListStart{}
+    \resumeQuadHeading{Swami Vivekanand Subharti University}{Meerut, Uttar Pradesh}
+    {Master of Business Administration}{2022 -- 2024}
+    \resumeQuadHeading{Swami Vivekanand Subharti University}{Meerut, Uttar Pradesh}
+    {Bachelor of Computer Applications}{Jan 2017 -- Jan 2021}
+  \resumeHeadingListEnd{}
+%---------------------------------------------
+
+%----------------LANGUAGES--------------------
+\section{Languages}
+  \resumeHeadingListStart{}
+    \resumeSectionType{Hindi}{:}{Proficient}
+    \resumeSectionType{English}{:}{Advanced}
+  \resumeHeadingListEnd{}
+%---------------------------------------------
+
+\end{document}
