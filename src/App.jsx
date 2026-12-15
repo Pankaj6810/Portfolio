@@ -163,105 +163,6 @@ function Timeline({ items, label }) {
   );
 }
 
-function ContactForm() {
-  const [values, setValues] = useState({ name: "", email: "", message: "" });
-  const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("");
-
-  const validate = (field, value) => {
-    if (field === "name" && value.trim().length < 2) {
-      return "Please enter at least 2 characters.";
-    }
-    if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
-      return "Please enter a valid email address.";
-    }
-    if (field === "message" && value.trim().length < 10) {
-      return "Please add a little more detail (10 characters minimum).";
-    }
-    return "";
-  };
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
-    setStatus("");
-    if (errors[name]) {
-      setErrors((current) => ({ ...current, [name]: validate(name, value) }));
-    }
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const nextErrors = Object.fromEntries(
-      Object.entries(values).map(([field, value]) => [field, validate(field, value)]),
-    );
-    setErrors(nextErrors);
-    const invalidField = Object.keys(nextErrors).find((field) => nextErrors[field]);
-    if (invalidField) {
-      setStatus("Please check the highlighted fields.");
-      event.currentTarget.elements.namedItem(invalidField).focus();
-      return;
-    }
-
-    const subject = encodeURIComponent(`Portfolio enquiry from ${values.name.trim()}`);
-    const body = encodeURIComponent(
-      `${values.message.trim()}\n\nFrom: ${values.name.trim()}\nEmail: ${values.email.trim()}`,
-    );
-    setStatus("Your email draft is ready to send.");
-    window.location.href = `mailto:panchal.pankaj1997@gmail.com?subject=${subject}&body=${body}`;
-  };
-
-  return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate>
-      {[
-        { id: "name", label: "Your name", type: "text", placeholder: "Name", autoComplete: "name", minLength: 2 },
-        { id: "email", label: "Your email", type: "email", placeholder: "name@example.com", autoComplete: "email" },
-        { id: "message", label: "A little about it", type: "textarea", placeholder: "Tell me what you have in mind...", minLength: 10 },
-      ].map((field) => (
-        <div className="form-row editorial-row" key={field.id}>
-          <label htmlFor={field.id}>{field.label}</label>
-          {field.type === "textarea" ? (
-            <textarea
-              id={field.id}
-              name={field.id}
-              rows="4"
-              placeholder={field.placeholder}
-              minLength={field.minLength}
-              required
-              value={values[field.id]}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors[field.id])}
-              aria-describedby={`${field.id}-error`}
-            />
-          ) : (
-            <input
-              id={field.id}
-              name={field.id}
-              type={field.type}
-              autoComplete={field.autoComplete}
-              placeholder={field.placeholder}
-              minLength={field.minLength}
-              required
-              value={values[field.id]}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors[field.id])}
-              aria-describedby={`${field.id}-error`}
-            />
-          )}
-          <span className="field-error" id={`${field.id}-error`} aria-live="polite">
-            {errors[field.id] || ""}
-          </span>
-        </div>
-      ))}
-      <button className="form-submit" type="submit">
-        <span className="submit-label">Send a message</span>
-        <span className="submit-arrow" aria-hidden="true">↗</span>
-      </button>
-      <p className="form-status" aria-live="polite">{status}</p>
-    </form>
-  );
-}
-
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -407,16 +308,21 @@ function App() {
               <div className="contact-copy">
                 <h2 className="section-title" id="contact-title">Let’s make<br /><span>it happen.</span></h2>
                 <p>Have a project, a role, or just a good idea? I’d love to hear about it.</p>
-                <a className="contact-email" href="mailto:panchal.pankaj1997@gmail.com">panchal.pankaj1997@gmail.com <span aria-hidden="true">↗</span></a>
-                <a className="contact-email contact-phone" href="tel:+919818417018">+91 98184 17018 <span aria-hidden="true">↗</span></a>
-                <div className="social-links" aria-label="Social profiles">
-                  <a href="https://www.linkedin.com/in/pankaj-panchal-0666a1219/" target="_blank" rel="noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.48H4.96V9.54h2.97v8.94ZM6.45 8.32a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44Zm12.03 10.16h-2.96v-4.35c0-1.04-.02-2.38-1.45-2.38-1.46 0-1.68 1.14-1.68 2.3v4.43H9.43V9.54h2.84v1.22h.04c.4-.7 1.36-1.45 2.8-1.45 3 0 3.56 1.98 3.56 4.56v4.61Z" /></svg>
-                    <span>LinkedIn</span>
-                  </a>
-                </div>
               </div>
-              <ContactForm />
+              <div className="contact-details" aria-label="Contact details">
+                <div className="contact-detail editorial-row">
+                  <span>LOCATION</span>
+                  <strong>Faridabad, Haryana</strong>
+                </div>
+                <a className="contact-detail editorial-row" href="mailto:panchal.pankaj1997@gmail.com">
+                  <span>EMAIL</span>
+                  <strong>panchal.pankaj1997@gmail.com <span aria-hidden="true">↗</span></strong>
+                </a>
+                <a className="contact-detail editorial-row" href="https://www.linkedin.com/in/pankaj-panchal-0666a1219/" target="_blank" rel="noreferrer">
+                  <span>LINKEDIN</span>
+                  <strong>Pankaj Panchal <span aria-hidden="true">↗</span></strong>
+                </a>
+              </div>
             </div>
             <footer className="site-footer">
               <a className="footer-mark" href="#top">PP</a>
