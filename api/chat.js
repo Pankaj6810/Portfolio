@@ -44,7 +44,7 @@ Keep answers concise, friendly, and professional. If a question cannot be answer
 `;
 
 const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 export default async function handler(request, response) {
   if (request.method !== "POST") {
