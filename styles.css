@@ -197,6 +197,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .contact-detail strong { font-family: var(--font-display); font-size: 14px; font-weight: 500; overflow-wrap: anywhere; text-align: right; }
 .contact-detail strong span { color: var(--lime); }
 a.contact-detail:hover { color: var(--lime); }
+.ai-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 40; min-height: 52px; display: inline-flex; align-items: center; gap: 10px; padding: 0 18px; border: 1px solid var(--lime); border-radius: 999px; background: var(--lime); color: var(--ink); font-family: var(--font-display); font-size: 11px; font-weight: 600; box-shadow: 0 12px 35px rgb(0 0 0 / .28); cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+.ai-launcher:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgb(0 0 0 / .35); }
+.ai-launcher-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px rgb(17 20 17 / .12); }
+.ai-widget-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: flex-end; padding: 24px; background: rgb(6 8 6 / .58); backdrop-filter: blur(5px); }
+.ai-chat { width: min(420px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 26px; border: 1px solid #4a5146; border-radius: 18px; background: #20251f; box-shadow: 0 24px 70px rgb(0 0 0 / .48); }
+.ai-chat-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.ai-kicker { color: var(--lime); font-size: 9px; letter-spacing: .14em; }
+.ai-chat h3 { margin: 7px 0 0; font-family: var(--font-display); font-size: 32px; line-height: 1; }
+.ai-chat > p { max-width: 680px; margin: 18px 0 26px; color: #aeb1a8; font-size: 12px; line-height: 1.7; }
+.ai-close { width: 34px; height: 34px; border: 1px solid #596153; border-radius: 50%; background: transparent; color: var(--paper); font-size: 20px; cursor: pointer; }
+.ai-close:hover { border-color: var(--lime); color: var(--lime); }
+.speech-toggle { padding: 8px 12px; border: 1px solid #596153; border-radius: 999px; background: transparent; color: #aeb1a8; font-size: 9px; cursor: pointer; }
+.speech-toggle.is-active { border-color: var(--lime); color: var(--lime); }
+.ai-chat-form label { display: block; margin-bottom: 9px; color: #cdd0c6; font-size: 10px; }
+.ai-input-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px auto; gap: 8px; }
+.ai-input-row input { min-width: 0; padding: 13px 14px; border: 1px solid #50564b; border-radius: var(--radius); background: #181d17; color: var(--paper); font-size: 12px; }
+.ai-input-row input:focus { border-color: var(--lime); outline: none; }
+.voice-button, .ai-submit { border: 1px solid #596153; border-radius: var(--radius); background: transparent; color: var(--paper); cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.voice-button { color: #aeb1a8; }
+.voice-button.is-listening { border-color: var(--coral); color: var(--coral); animation: pulse 1s infinite; }
+.ai-submit { padding-inline: 18px; color: var(--ink); background: var(--lime); border-color: var(--lime); font-size: 11px; font-weight: 600; }
+.voice-button:hover, .ai-submit:hover { border-color: var(--lime); }
+.ai-response { min-height: 24px; margin-top: 16px; }
+.ai-response p { margin: 0; color: #d7dad1; font-size: 12px; line-height: 1.7; }
+.ai-response .ai-status { color: var(--lime); }
+.ai-chat-tools { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+@keyframes pulse {
+  50% { opacity: .45; }
+}
 .site-footer { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid #3a4037; color: #8e9488; font-size: 8px; }
 .footer-mark { width: 28px; font-size: 10px; }
 .site-footer > a:last-child { color: #c3c6bb; transition: color .2s ease; }
@@ -291,6 +321,12 @@ a.contact-detail:hover { color: var(--lime); }
   .contact-grid { grid-template-columns: 1fr; gap: 42px; padding-block: 34px 54px; }
   .contact-copy .section-title { font-size: 56px; }
   .contact-copy > p { max-width: 330px; }
+  .ai-launcher { right: 16px; bottom: 16px; }
+  .ai-widget-backdrop { padding: 12px; }
+  .ai-chat { max-height: calc(100vh - 24px); padding: 22px; border-radius: 14px; }
+  .ai-chat-heading { align-items: center; }
+  .ai-input-row { grid-template-columns: minmax(0, 1fr) 44px; }
+  .ai-submit { grid-column: 1 / -1; min-height: 44px; }
   .site-footer { min-height: 62px; gap: 10px; font-size: 7px; }
   .footer-mark { width: 25px; }
 }

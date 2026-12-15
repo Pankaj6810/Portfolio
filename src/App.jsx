@@ -163,6 +163,171 @@ function Timeline({ items, label }) {
   );
 }
 
+function TalkToAI() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [status, setStatus] = useState("");
+  const [listening, setListening] = useState(false);
+  const [speechEnabled, setSpeechEnabled] = useState(true);
+
+  const ask = async (prompt) => {
+    const trimmedPrompt = prompt.trim();
+    if (!trimmedPrompt) {
+      setStatus("Enter a question first.");
+      return;
+    }
+
+    setStatus("Thinking...");
+    setAnswer("");
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: trimmedPrompt }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to reach the AI service.");
+      }
+
+      setAnswer(result.answer);
+      setStatus("");
+
+      if (speechEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(result.answer));
+      }
+    } catch (error) {
+      setStatus(error.message || "Something went wrong. Please try again.");
+    }
+  };
+
+  const startListening = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setStatus("Voice input is not supported in this browser.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      setListening(true);
+      setStatus("Listening...");
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setQuestion(transcript);
+      ask(transcript);
+    };
+    recognition.onerror = (event) => {
+      setListening(false);
+      setStatus(
+        event.error === "not-allowed"
+          ? "Microphone access was denied."
+          : "Voice input could not start. Please type your question.",
+      );
+    };
+    recognition.onend = () => setListening(false);
+    recognition.start();
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    ask(question);
+  };
+
+  return (
+    <>
+      <button
+        className="ai-launcher"
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(true)}
+      >
+        <span className="ai-launcher-dot" aria-hidden="true" />
+        <span>Talk to my AI</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+
+      {isOpen && (
+        <div
+          className="ai-widget-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsOpen(false);
+          }}
+        >
+          <section
+            className="ai-chat"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ai-chat-title"
+          >
+            <div className="ai-chat-heading">
+              <div>
+                <span className="ai-kicker">ASK ABOUT MY WORK</span>
+                <h3 id="ai-chat-title">Talk to my AI</h3>
+              </div>
+              <button
+                className="ai-close"
+                type="button"
+                aria-label="Close AI chat"
+                onClick={() => setIsOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <p>Ask about my experience, skills, education, or approach to building products.</p>
+            <form className="ai-chat-form" onSubmit={handleSubmit}>
+              <label htmlFor="ai-question">Your question</label>
+              <div className="ai-input-row">
+                <input
+                  id="ai-question"
+                  type="text"
+                  value={question}
+                  maxLength={500}
+                  placeholder="What technologies does Pankaj use?"
+                  onChange={(event) => setQuestion(event.target.value)}
+                  autoFocus
+                />
+                <button
+                  className={`voice-button${listening ? " is-listening" : ""}`}
+                  type="button"
+                  aria-label={listening ? "Listening" : "Ask with voice"}
+                  onClick={startListening}
+                >
+                  <span aria-hidden="true">●</span>
+                </button>
+                <button className="ai-submit" type="submit">Ask <span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+            <div className="ai-response" aria-live="polite">
+              {status && <p className="ai-status">{status}</p>}
+              {answer && <p>{answer}</p>}
+            </div>
+            <div className="ai-chat-tools">
+              <button
+                className={`speech-toggle${speechEnabled ? " is-active" : ""}`}
+                type="button"
+                aria-pressed={speechEnabled}
+                onClick={() => setSpeechEnabled((enabled) => !enabled)}
+              >
+                {speechEnabled ? "Voice responses on" : "Voice responses off"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -332,6 +497,7 @@ function App() {
           </div>
         </section>
       </main>
+      <TalkToAI />
     </>
   );
 }
