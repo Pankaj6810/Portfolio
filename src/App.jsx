@@ -6,6 +6,7 @@ import {
   DatabaseZap,
   Download,
   PanelsTopLeft,
+  Sparkles,
   Webhook,
 } from "lucide-react";
 import resumeUrl from "../resume.pdf";
@@ -13,7 +14,7 @@ import "./../styles.css";
 
 const skillGroups = [
   {
-    title: <>Frontend<br />Technologies</>,
+    title: "Frontend Technologies",
     skills: [
       ["HTML5", "devicon-html5-plain colored"],
       ["CSS3", "devicon-css3-plain colored"],
@@ -24,7 +25,7 @@ const skillGroups = [
     ],
   },
   {
-    title: <>Backend<br />Technologies</>,
+    title: "Backend Technologies",
     skills: [
       ["PHP", "devicon-php-plain colored"],
       ["RESTful APIs", Braces],
@@ -33,7 +34,7 @@ const skillGroups = [
     ],
   },
   {
-    title: <>Database<br />Technologies</>,
+    title: "Database Technologies",
     skills: [
       ["MySQL", "devicon-mysql-original colored"],
       ["PostgreSQL", "devicon-postgresql-plain colored"],
@@ -166,12 +167,43 @@ function Timeline({ items, label }) {
 function TalkToAI() {
   const [isOpen, setIsOpen] = useState(false);
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [messages, setMessages] = useState([]);
   const [status, setStatus] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const [speechEnabled, setSpeechEnabled] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const previousStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      paddingRight: body.style.paddingRight,
+    };
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+
+    return () => {
+      Object.assign(body.style, previousStyles);
+      const root = document.documentElement;
+      const previousScrollBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, scrollY);
+      root.style.scrollBehavior = previousScrollBehavior;
+    };
+  }, [isOpen]);
 
   const stopAudio = () => {
     recognitionRef.current?.stop();
@@ -191,8 +223,9 @@ function TalkToAI() {
       return;
     }
 
-    setStatus("Thinking...");
-    setAnswer("");
+    setMessages((current) => [...current, { role: "user", text: trimmedPrompt }]);
+    setStatus("");
+    setIsLoading(true);
 
     try {
       const response = await fetch("/api/chat", {
@@ -206,8 +239,8 @@ function TalkToAI() {
         throw new Error(result.error || "Unable to reach the AI service.");
       }
 
-      setAnswer(result.answer);
-      setStatus("");
+      setMessages((current) => [...current, { role: "assistant", text: result.answer }]);
+      setQuestion("");
 
       if (speechEnabled && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -219,6 +252,8 @@ function TalkToAI() {
       }
     } catch (error) {
       setStatus(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -268,20 +303,28 @@ function TalkToAI() {
       <button
         className="ai-launcher"
         type="button"
+        aria-label="Talk to my AI"
+        title="Talk to my AI"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
       >
-        <span className="ai-launcher-dot" aria-hidden="true" />
-        <span>Talk to my AI</span>
-        <span aria-hidden="true">↗</span>
+        <span className="ai-launcher-mark" aria-hidden="true"><Sparkles /></span>
+        <span className="ai-launcher-copy">
+          <span className="ai-launcher-label"><span />AI ASSISTANT</span>
+          <strong>Talk to my AI</strong>
+        </span>
+        <span className="ai-launcher-arrow" aria-hidden="true">↗</span>
       </button>
 
       {isOpen && (
         <div
           className="ai-widget-backdrop"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsOpen(false);
+            if (event.target === event.currentTarget) {
+              stopAudio();
+              setIsOpen(false);
+            }
           }}
         >
           <section
@@ -292,8 +335,11 @@ function TalkToAI() {
           >
             <div className="ai-chat-heading">
               <div>
-                <span className="ai-kicker">ASK ABOUT MY WORK</span>
+                <span className="ai-avatar" aria-hidden="true">PP</span>
+              </div>
+              <div className="ai-heading-copy">
                 <h3 id="ai-chat-title">Talk to my AI</h3>
+                <span className="ai-presence"><span />Here to help with Pankaj’s profile</span>
               </div>
               <button
                 className="ai-close"
@@ -307,34 +353,73 @@ function TalkToAI() {
                 ×
               </button>
             </div>
-            <p>Ask about my experience, skills, education, or approach to building products.</p>
+            <div className="ai-chat-body">
+              {messages.length === 0 ? (
+                <div className="ai-welcome">
+                  <span className="ai-kicker">ASK ABOUT MY WORK</span>
+                  <p>Hi there! Ask me about Pankaj’s experience, skills, or education.</p>
+                  <div className="ai-suggestions">
+                    {[
+                      "Tell me about Pankaj’s experience",
+                      "What technologies does he use?",
+                      "Where did he study?",
+                    ].map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => ask(suggestion)}
+                      >
+                        {suggestion}<span aria-hidden="true">↗</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="ai-messages" aria-live="polite">
+                  {messages.map((message, index) => (
+                    <div className={`ai-message ai-message-${message.role}`} key={`${message.role}-${index}`}>
+                      {message.role === "assistant" && <span className="ai-message-avatar" aria-hidden="true">PP</span>}
+                      <p>{message.text}</p>
+                    </div>
+                  ))}
+                  {isLoading && (
+                    <div className="ai-message ai-message-assistant ai-thinking" role="status">
+                      <span className="ai-message-avatar" aria-hidden="true">PP</span>
+                      <p><span /><span /><span /></p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            {status && <p className="ai-status" role="status">{status}</p>}
             <form className="ai-chat-form" onSubmit={handleSubmit}>
-              <label htmlFor="ai-question">Your question</label>
               <div className="ai-input-row">
                 <input
                   id="ai-question"
                   type="text"
                   value={question}
                   maxLength={500}
-                  placeholder="What technologies does Pankaj use?"
+                  placeholder="Ask me anything..."
                   onChange={(event) => setQuestion(event.target.value)}
                   autoFocus
+                  disabled={isLoading}
                 />
                 <button
                   className={`voice-button${listening ? " is-listening" : ""}`}
                   type="button"
                   aria-label={listening ? "Listening" : "Ask with voice"}
+                  title={listening ? "Listening" : "Ask with voice"}
                   onClick={startListening}
+                  disabled={isLoading}
                 >
-                  <span aria-hidden="true">●</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></svg>
                 </button>
-                <button className="ai-submit" type="submit">Ask <span aria-hidden="true">↗</span></button>
+                <button className="ai-submit" type="submit" disabled={isLoading || !question.trim()} aria-label="Send message">
+                  {isLoading ? <span className="ai-send-loading" aria-hidden="true" /> : <span aria-hidden="true">↑</span>}
+                </button>
               </div>
             </form>
-            <div className="ai-response" aria-live="polite">
-              {status && <p className="ai-status">{status}</p>}
-              {answer && <p>{answer}</p>}
-            </div>
             <div className="ai-chat-tools">
               <button
                 className="stop-button"
@@ -342,7 +427,7 @@ function TalkToAI() {
                 disabled={!listening && !speaking}
                 onClick={stopAudio}
               >
-                <span aria-hidden="true">■</span> Stop
+                <span aria-hidden="true">■</span> Stop voice
               </button>
               <button
                 className={`speech-toggle${speechEnabled ? " is-active" : ""}`}
@@ -355,7 +440,7 @@ function TalkToAI() {
                   });
                 }}
               >
-                {speechEnabled ? "Voice responses on" : "Voice responses off"}
+                {speechEnabled ? "Voice on" : "Voice off"}
               </button>
             </div>
           </section>
@@ -443,11 +528,7 @@ function App() {
           </div>
           <div className="hero-visual" aria-label="Developer working on code at a laptop">
             <img className="hero-photo" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=90" alt="A developer working with code on a laptop" />
-            <div className="hero-stamp"><span>DESIGN</span><span className="stamp-cross" aria-hidden="true">✳</span><span>TO CODE</span></div>
           </div>
-          <aside className="hero-rail" aria-label="Hero details">
-            <span>03 YEARS EXPERIENCE</span><span>PHP / ANGULAR / REACT</span><span>NOIDA, INDIA</span>
-          </aside>
           <div className="hero-index"><span>01</span><span className="index-rule" /><span>SCROLL TO EXPLORE</span></div>
         </section>
 
